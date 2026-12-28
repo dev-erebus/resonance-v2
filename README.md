@@ -1,5 +1,6 @@
 # Resonance: Empirical Laws of Codec-Resilient On-Manifold Voice Immunization Against 24 kHz Flow-Matching TTS
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25721616.svg)](https://doi.org/10.5281/zenodo.25721616)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![MI300X Benchmark](https://img.shields.io/badge/MI300X%20Benchmark-270%20Paired%20Evals-brightgreen)](#verified-n30-mi300x-results)
 [![Audio Demo](https://img.shields.io/badge/Live%20Audio%20Demo-Listen%20Now-orange)](https://dev-erebus.github.io/resonance-v2/)
@@ -74,3 +75,21 @@ We explicitly separate what is **empirically proven in this release** from our *
 2. **Adaptive Diffusion Purification:** While `V6f_SoftMahal` survives blind 1.1 kbps neural codec re-synthesis (`Mimi k=8`), dedicated diffusion and latent-bridge purifiers (*PhonePuRe*, *VocalBridge*) are not yet evaluated in this table.
 3. **Human Listening Evaluation:** Naturalness is quantified via `UTMOSv2`; a double-blind human ABX/MOS study ($N \ge 30$ listeners) on the released audio pack is planned for the conference submission.
 4. **Fine-Tuning & Radioactive Attribution:** Full 10-30 min LoRA fine-tuning and secret-keyed Procrustes $SO(r)$ attribution remain future work.
+
+---
+
+## Citation
+
+```bibtex
+@misc{dubey2026resonance,
+  author    = {Dubey, Ayushmann},
+  title     = {Resonance: Empirical Laws of Codec-Resilient On-Manifold Voice Immunization Against 24 kHz Flow-Matching TTS},
+  year      = {2026},
+  month     = dec,
+  publisher = {Zenodo},
+  version   = {1.0.0},
+  doi       = {10.5281/zenodo.25721616},
+  url       = {https://doi.org/10.5281/zenodo.25721616},
+  note      = {Code and Docker reproducibility audit: https://github.com/dev-erebus/resonance-v2}
+}
+```
