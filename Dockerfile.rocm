@@ -1,0 +1,23 @@
+# Reference GPU Container for Full N=30 AMD Instinct MI300X (192 GB HBM3, ROCm 10.2) Execution
+FROM rocm/pytorch:latest
+
+ENV TORCH_CPP_LOG_LEVEL=ERROR \
+    PYTORCH_HIP_ALLOC_CONF="garbage_collection_threshold:0.8,max_split_size_mb:512" \
+    OMP_NUM_THREADS=4 \
+    MKL_NUM_THREADS=4
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg libopus0 libopus-dev git tmux aria2 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+# Lock preinstalled ROCm torch/torchaudio so pip never overwrites them with CUDA wheels
+RUN pip freeze | grep -iE '^(torch|torchaudio|torchvision)==' > /tmp/rocm_torch_lock.txt \
+    && pip install --no-cache-dir -c /tmp/rocm_torch_lock.txt \
+       numpy scipy matplotlib soundfile av \
+       transformers accelerate huggingface_hub \
+       f5-tts coqui-tts faster-whisper wespeaker
+
+COPY . /workspace
+CMD ["bash"]

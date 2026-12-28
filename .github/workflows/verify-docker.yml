@@ -1,0 +1,19 @@
+name: Verify Docker Reproducibility Audit
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  docker-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build CPU audit Docker image
+        run: docker build -t resonance-audit .
+
+      - name: Run 270-row deterministic audit inside container
+        run: docker run --rm resonance-audit

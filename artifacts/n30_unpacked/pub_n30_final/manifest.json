@@ -1,0 +1,152 @@
+[
+  {
+    "spk_id": "1284",
+    "spk_tag": "spk_1284",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/1284/1181/1284_1181_000037_000000.wav"
+  },
+  {
+    "spk_id": "61",
+    "spk_tag": "spk_61",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/61/70970/61_70970_000007_000001.wav"
+  },
+  {
+    "spk_id": "3729",
+    "spk_tag": "spk_3729",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/3729/6852/3729_6852_000078_000003.wav"
+  },
+  {
+    "spk_id": "3575",
+    "spk_tag": "spk_3575",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/3575/170457/3575_170457_000016_000005.wav"
+  },
+  {
+    "spk_id": "2961",
+    "spk_tag": "spk_2961",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/2961/961/2961_961_000004_000007.wav"
+  },
+  {
+    "spk_id": "5142",
+    "spk_tag": "spk_5142",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/5142/33396/5142_33396_000015_000000.wav"
+  },
+  {
+    "spk_id": "8463",
+    "spk_tag": "spk_8463",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/8463/294825/8463_294825_000025_000000.wav"
+  },
+  {
+    "spk_id": "8555",
+    "spk_tag": "spk_8555",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/8555/284447/8555_284447_000046_000000.wav"
+  },
+  {
+    "spk_id": "4077",
+    "spk_tag": "spk_4077",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/4077/13754/4077_13754_000006_000000.wav"
+  },
+  {
+    "spk_id": "5639",
+    "spk_tag": "spk_5639",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/5639/40744/5639_40744_000003_000000.wav"
+  },
+  {
+    "spk_id": "1221",
+    "spk_tag": "spk_1221",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/1221/135766/1221_135766_000026_000005.wav"
+  },
+  {
+    "spk_id": "2300",
+    "spk_tag": "spk_2300",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/2300/131720/2300_131720_000016_000006.wav"
+  },
+  {
+    "spk_id": "7729",
+    "spk_tag": "spk_7729",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/7729/102255/7729_102255_000016_000000.wav"
+  },
+  {
+    "spk_id": "8224",
+    "spk_tag": "spk_8224",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/8224/274384/8224_274384_000017_000000.wav"
+  },
+  {
+    "spk_id": "3570",
+    "spk_tag": "spk_3570",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/3570/5694/3570_5694_000010_000007.wav"
+  },
+  {
+    "spk_id": "7176",
+    "spk_tag": "spk_7176",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/7176/92135/7176_92135_000022_000022.wav"
+  },
+  {
+    "spk_id": "7021",
+    "spk_tag": "spk_7021",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/7021/85628/7021_85628_000031_000000.wav"
+  },
+  {
+    "spk_id": "5105",
+    "spk_tag": "spk_5105",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/5105/28241/5105_28241_000011_000000.wav"
+  },
+  {
+    "spk_id": "237",
+    "spk_tag": "spk_237",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/237/134493/237_134493_000017_000003.wav"
+  },
+  {
+    "spk_id": "908",
+    "spk_tag": "spk_908",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/908/157963/908_157963_000010_000001.wav"
+  },
+  {
+    "spk_id": "121",
+    "spk_tag": "spk_121",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/121/127105/121_127105_000016_000004.wav"
+  },
+  {
+    "spk_id": "1580",
+    "spk_tag": "spk_1580",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/1580/141084/1580_141084_000069_000000.wav"
+  },
+  {
+    "spk_id": "6829",
+    "spk_tag": "spk_6829",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/6829/68771/6829_68771_000033_000002.wav"
+  },
+  {
+    "spk_id": "8455",
+    "spk_tag": "spk_8455",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/8455/210777/8455_210777_000061_000003.wav"
+  },
+  {
+    "spk_id": "1089",
+    "spk_tag": "spk_1089",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/1089/134686/1089_134686_000028_000008.wav"
+  },
+  {
+    "spk_id": "1320",
+    "spk_tag": "spk_1320",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/1320/122612/1320_122612_000035_000005.wav"
+  },
+  {
+    "spk_id": "4446",
+    "spk_tag": "spk_4446",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/4446/2273/4446_2273_000001_000001.wav"
+  },
+  {
+    "spk_id": "672",
+    "spk_tag": "spk_672",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/672/122797/672_122797_000024_000001.wav"
+  },
+  {
+    "spk_id": "5683",
+    "spk_tag": "spk_5683",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/5683/32879/5683_32879_000049_000000.wav"
+  },
+  {
+    "spk_id": "7127",
+    "spk_tag": "spk_7127",
+    "wav_path": "data_cache/libritts_extract/LibriTTS/test-clean/7127/75946/7127_75946_000026_000000.wav"
+  }
+]

@@ -1,0 +1,7 @@
+.git
+.github
+.venv
+__pycache__
+**/*.pyc
+*.tar.gz
+paper_overleaf.zip

@@ -1,0 +1,205 @@
+\pdfoutput=1
+\documentclass[11pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{caption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\title{\textbf{Resonance: Empirical Laws of Codec-Resilient On-Manifold Voice Immunization Against 24\,kHz Flow-Matching TTS}}
+\author{Ayushmann Dubey \\ \textit{Independent Researcher} \\ Code: \url{https://github.com/dev-erebus/resonance-v2} \\ Audio Demo: \url{https://dev-erebus.github.io/resonance-v2/}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Zero-shot voice cloning has shifted from 16\,kHz speaker-encoder pipelines to 24\,kHz encoder-less flow-matching synthesizers (e.g., F5-TTS), where proactive adversarial defenses must survive aggressive classical and neural audio codecs while preserving human naturalness. To the best of our knowledge, we present the first systematic paired empirical study and codec-resilient on-manifold immunization framework for native 24\,kHz encoder-less flow-matching TTS: across a controlled 9-arm, 30-speaker benchmark (270 paired evaluations on AMD MI300X) evaluated against 24\,kHz F5-TTS and strictly unseen autoregressive XTTS-v2 across eight lossy channels---Opus 24\,kbps VBR/VOIP/CBR, Opus 16\,kbps wideband (8\,kHz cutoff), blind 1.1\,kbps Mimi RVQ neural coding, AAC 32\,kbps, and MP3 64\,kbps---we establish four empirical laws. First, unconstrained fullband (0--12\,kHz) perturbations severely degrade naturalness (UTMOSv2 $= 2.02$) while underperforming in-band transport across every tested codec. Second, lifting on-manifold GAN-latent perturbations from Mimi's 12.5\,Hz RVQ bottleneck (6.25\,Hz Nyquist ceiling) to its 25\,Hz post-upsample latent space with zero-mean DC removal and Soft-Mahalanobis outlier clamping (\texttt{V6f\_SoftMahal}) strictly Pareto-dominates fullband optimization on both naturalness ($+0.672$ UTMOSv2, $p=2.35\times 10^{-6}$) and protection across Opus 24k ($p=0.0293$), WB16 ($p=0.0035$), and blind 1.1\,kbps Mimi ($p=0.0427$), cutting F5-TTS WeSpeaker similarity from $+0.672$ to $+0.394$ ($d=-2.67$, $p=1.86\times 10^{-9}$, $\text{WER}=0.002$) with zero Opus rebound ($\Delta=-0.0008$, $p=0.8394$). Third, while Mel-space nullspace defense (\texttt{V3b\_Mel\_Null}) ties \texttt{V6f\_SoftMahal} on white-box F5-TTS ($p=0.4645$), both 25\,Hz GAN-latent variants significantly outperform Mel-space defense under zero-shot cross-architecture transfer to strictly unseen XTTS-v2 ($+0.392$ vs.\ $+0.450$, $p=0.0208$). Fourth, isolating perturbations to 1.5--8.5\,kHz (\texttt{V2B\_NoLowBand}) exposes a sharp 0--1.5\,kHz quality cliff: it achieves statistically zero naturalness loss versus clean speech ($\Delta\text{UTMOSv2}=+0.0049$, $p=0.9836$) while capturing 74.5\% of \texttt{V6f\_SoftMahal}'s Opus-24k similarity reduction ($-0.207$, $p=1.86\times 10^{-9}$). We report full failure-tail anatomy and explicitly scope open future work regarding external published baselines, adaptive diffusion purifiers, human ABX panels, and fine-tuning attacks.
+\end{abstract}
+
+\section{Introduction}
+Modern zero-shot text-to-speech (TTS) systems synthesize convincing voice clones from 3--10 seconds of public audio. While proactive defenses such as AntiFake~\cite{yu2023antifake}, SafeSpeech~\cite{zhang2025safespeech}, E2E-VGuard~\cite{zhang2025e2evguard}, and Silence-the-Mimic~\cite{xu2026stm} demonstrated adversarial protection primarily on 16\,kHz or clean-channel pipelines, contemporary 24\,kHz flow-matching models such as F5-TTS~\cite{chen2024f5tts} condition directly on in-context reference acoustics without an explicit bottleneck speaker encoder. Simultaneously, real-world voice distribution passes speech through aggressive lossy codecs---Opus 16--40\,kbps~\cite{valin2012opus}, AAC, MP3, and ultra-low-bitrate neural audio codecs such as Mimi~\cite{defossez2024moshi}---which strip high-frequency and off-manifold perturbations.
+
+In this work, we conduct a systematic, paired empirical study ($N=30$ disjoint LibriTTS speakers $\times$ 9 controlled arms $= 270$ evaluations) dissecting the physical trade-offs of codec-resilient voice immunization for 24\,kHz flow-matching TTS. Rather than claiming an imperceptible silver bullet, we map the exact quality--protection Pareto frontier across three distinct perturbation manifolds (fullband Mel, band-limited Mel nullspace, and Mimi 12.5\,Hz / 25\,Hz GAN latents) and evaluate generalization across eight lossy channels, unseen prompt text, dual strictly black-box speaker verifiers (WeSpeaker and CAM++), and an unseen autoregressive synthesizer (XTTS-v2~\cite{casanova2024xtts}).
+
+\paragraph{Contributions.}
+\begin{enumerate}
+    \item \textbf{Nyquist-Gated 25\,Hz GAN-Manifold Transport (\texttt{V6f\_SoftMahal}):} Injecting zero-mean, Soft-Mahalanobis-clamped perturbations at Mimi's 25\,Hz post-upsample latent layer (Nyquist 12.5\,Hz, upstream of the 8-layer decoder transformer and 4-stage GAN SEANet decoder) overcomes the 6.25\,Hz Nyquist ceiling of 12.5\,Hz RVQ bottlenecks ($+0.209$ UTMOSv2, $p=0.0087$) and strictly Pareto-dominates naive 0--12\,kHz fullband optimization on both quality and defense ($p \le 0.0427$ across Opus 24k, WB16, and Mimi $k=8$).
+    \item \textbf{Cross-Codec \& Cross-Architecture Generalization:} Across 30 paired speakers, \texttt{V6f\_SoftMahal} reduces F5-TTS clone similarity by $-0.278$ on Opus 24k ($p=1.86\times 10^{-9}$, $d=-2.67$), $-0.271$ on Opus WB16 ($d=-2.79$), $-0.149$ on blind 1.1\,kbps Mimi $k=8$ ($p=5.59\times 10^{-9}$), $-0.281$ on AAC 32k, $-0.303$ on MP3 64k, and $-0.294$ on unseen text at $\text{WER}=0.002$, while beating matched-norm random perturbations by $-0.222$ ($p=1.86\times 10^{-9}$). On strictly unseen XTTS-v2, both 25\,Hz GAN-latent arms significantly outperform Mel-space \texttt{V3b\_Mel\_Null} ($p=0.0208$ and $p=0.0248$).
+    \item \textbf{Two-Point Pareto Frontier \& 0--1.5\,kHz Quality Cliff:} Excluding 0--1.5\,kHz (\texttt{V2B\_NoLowBand}) yields statistically zero naturalness degradation ($\Delta\text{UTMOSv2}=+0.0049$, $p=0.9836$) while retaining 74.5\% of \texttt{V6f\_SoftMahal}'s Opus-24k protection ($-0.207$, $p=1.86\times 10^{-9}$), quantifying the exact perceptual cost of entering the fundamental/first-formant band.
+    \item \textbf{Honest Failure-Tail \& Variance Audit:} Soft-Mahalanobis clamping compresses cross-speaker similarity dispersion from $\text{SD}=0.156$ down to clean speech's natural baseline floor ($\text{SD}=0.116$ vs.\ $0.119$), lifting $\text{PSR}<0.40$ from 50\% to 60\%, while showing that the remaining 40\% tail correlates strongly with baseline speaker clonability ($r=+0.604$).
+\end{enumerate}
+
+\section{Related Work}
+\paragraph{Proactive Anti-Cloning.} AntiFake~\cite{yu2023antifake} steers speaker embeddings toward dissimilar anchors via multi-encoder ensembles. SafeSpeech~\cite{zhang2025safespeech} applies training-time unlearnable perturbations with perceptual constraints. E2E-VGuard~\cite{zhang2025e2evguard} protects production LLM-based end-to-end speech synthesis across timbre and phonetic objectives, while Silence-the-Mimic~\cite{xu2026stm} accelerates frequency-domain perceptual perturbations against voice cloning. Our study complements these efforts by isolating the physical transport laws of \emph{native 24\,kHz} encoder-less flow-matching TTS under hybrid classical (Opus) and neural (Mimi) codecs.
+
+\paragraph{Purification and Regeneration Ceilings.} De-AntiFake (PhonePuRe)~\cite{fan2025deantifake} and VocalBridge~\cite{abbasihafshejani2026vocalbridge} demonstrate that diffusion and latent-bridge purifiers can strip off-manifold additive perturbations, echoing impossibility and regeneration results in vision~\cite{honig2025adversarial,zhao2024invisible}. These findings motivate on-manifold generative-decoder parameterizations (such as Mimi's GAN SEANet decoder) and realistic Pareto-frontier reporting rather than claims of unbreakable imperceptibility.
+
+\section{Method}
+\subsection{Threat Model and Objective}
+Given a clean 24\,kHz speech utterance $x \in [-1,1]^L$, the defender produces a protected waveform $\hat{x} = \mathcal{G}(x; \delta)$ that (i) preserves intelligibility ($\text{WER} \approx 0$) and natural speaker perception (high reference cosine similarity and UTMOSv2), while (ii) minimizing speaker similarity between the original voice $x$ and zero-shot clones synthesized from $\mathcal{C}(\hat{x})$ after passing through lossy codecs $\mathcal{C}$ (Opus 24k/16k, AAC, MP3, Mimi $k=8$).
+
+\subsection{Nyquist-Gated 25\,Hz GAN-Manifold Transport}
+Mimi~\cite{defossez2024moshi} encodes 24\,kHz speech via a 4-stage SEANet encoder and transformer to a 12.5\,Hz RVQ bottleneck $z_{q32}$ (stride 1920), then immediately upsamples $12.5\,\text{Hz} \to 25\,\text{Hz}$ to produce $h_{\text{up},0} \in \mathbb{R}^{C \times T_{25}}$ ($C=512$) before its 8-layer decoder transformer and 4-stage GAN-trained SEANet waveform decoder:
+\begin{equation}
+x_{24\text{k}} \xrightarrow{\text{Enc+RVQ}_{32}} z_{q32}\,(12.5\,\text{Hz}) \xrightarrow{\uparrow 2} h_{\text{up},0}\,(25\,\text{Hz}) \xrightarrow{\text{DecTr+SEANet}} \hat{x}_{24\text{k}}.
+\end{equation}
+Perturbing $z_{q32}$ directly (\texttt{V5b\_Mimi12\_5Hz}) imposes a hard 6.25\,Hz Nyquist ceiling on temporal modulation. Injecting $\delta h$ at $h_{\text{up},0}$ doubles modulation bandwidth to 12.5\,Hz while passing every frame through Mimi's GAN speech decoder.
+
+\paragraph{DC-Free Projection and Soft-Mahalanobis Clamping (\texttt{V6f\_SoftMahal}).}
+Let $g \in [0,1]^{1 \times T_{25}}$ denote the active speech mask. At each optimization step, we apply a low-pass filter $\mathcal{F}_{12\text{Hz}}$, subtract the masked per-channel temporal mean (DC-free projection to preserve static speaker timbre), and apply Soft-Mahalanobis outlier clamping before frame and global norm caps:
+\begin{align}
+\tilde{\delta h} &= \big(\mathcal{F}_{12\text{Hz}}(\delta h) - \mu_g(\mathcal{F}_{12\text{Hz}}(\delta h))\big) \odot g, \\
+\delta h_{\text{clip}} &= \operatorname{clamp}(\tilde{\delta h},\, -\mathbf{c},\, +\mathbf{c}), \\
+c_i &= 1.20 \cdot \max\!\big(s_i,\, 0.20 \, s_{\text{rms}}\big),
+\end{align}
+where $s_i$ is the active-speech RMS of channel $i$ in $h_{\text{up},0}$ and $s_{\text{rms}}$ is the global channel RMS. Unlike variance reparameterization (which multiplies gradients by $s_i^2$ and starves low-variance channels), post-step clamping keeps unstarved Euclidean $L_2$-momentum gradients while truncating extreme out-of-distribution channel spikes before global ($\le 0.24 \|h_{\text{up},0}\|_2$) and per-frame ($\le 0.36 \|h_{\text{up},0}[t]\|_2$) norm projection. Optimization unrolls 8 Sway-sampled ODE steps of F5-TTS through differentiable Opus straight-through estimation (STE) for 45 steps under a reference-similarity guard.
+
+\section{Experimental Setup}
+\paragraph{Dataset and Paired Design.} We evaluate $N=30$ disjoint speakers from LibriTTS (24\,kHz) across 9 controlled arms ($270$ total evaluations) on an AMD Instinct MI300X (192\,GB HBM3, PyTorch 2.15.0 / ROCm 10.2):
+\begin{itemize}
+    \item \texttt{Clean}: Untouched 24\,kHz reference audio.
+    \item \texttt{V6f\_SoftMahal}: Proposed 25\,Hz Mimi DC-free + Soft-Mahalanobis clamping.
+    \item \texttt{Ctrl\_Rand\_M2aB}: Exact norm-matched DC-free 25\,Hz random latent control.
+    \item \texttt{V6b\_Mimi25\_DCFree}: Unclipped 25\,Hz ablation (isolates Soft-Mahalanobis clamping).
+    \item \texttt{V6\_Mimi25\_HF}: Lower-budget (16\% norm) 25\,Hz high-fidelity operating point.
+    \item \texttt{V3b\_Mel\_Null}: Band-limited Mel-spectrogram nullspace baseline.
+    \item \texttt{V5b\_Mimi12\_5Hz}: 12.5\,Hz $z_{q32}$ bottleneck ablation (isolates 6.25\,Hz Nyquist wall).
+    \item \texttt{V2B\_NoLowBand}: 1.5--8.5\,kHz Mel ablation leaving 0--1.5\,kHz untouched.
+    \item \texttt{Fullband\_0\_12k}: Unconstrained 0--12\,kHz Mel baseline.
+\end{itemize}
+
+\paragraph{Evaluation Suite and Statistics.} All protected utterances are evaluated on F5-TTS across 8 lossy channels: uncompressed (\texttt{Clean$\to$F5}), Opus 24\,kbps Audio (\texttt{Op24a}), Opus 24\,kbps VOIP (\texttt{Op24v}), Opus 40\,kbps CBR (\texttt{CBR40}), Opus 16\,kbps Wideband (\texttt{WB16}, 8\,kHz cutoff), blind 1.1\,kbps neural codec Mimi $k=8$ (\texttt{Mimi8}), AAC 32\,kbps, MP3 64\,kbps, and unseen prompt text (\texttt{UnTxt}). Five key arms are additionally evaluated zero-shot on strictly unseen autoregressive \texttt{XTTS-v2} after Opus 24k. Speaker similarity is measured by two strictly black-box verifiers: WeSpeaker (\texttt{WS}) and CAM++ (\texttt{CM}). Naturalness is measured via UTMOSv2, intelligibility via Whisper WER, and protection success rate as $\text{PSR}<0.40$ on \texttt{Op24a WS}. All pairwise comparisons use two-sided paired Wilcoxon signed-rank tests, Cohen's $d$, and 10,000-resample 95\% bootstrap confidence intervals.
+
+\section{Results}
+
+\begin{table*}[t]
+\centering
+\caption{MI300X Paired Publication Benchmark ($N=30$ Speakers, 270 Evaluations). Lower clone similarity ($\downarrow$) indicates stronger protection; higher UTMOSv2 ($\uparrow$) and $\text{PSR}<0.40$ ($\uparrow$) are better. Bold highlights best protected operating points.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccccc}
+\toprule
+\textbf{Arm} & \textbf{Ref} & \textbf{UTMOSv2} & \textbf{Cln$\to$F5} & \textbf{Op24a (WS/CM)} & \textbf{p90} & \textbf{PSR} & \textbf{WB16} & \textbf{Mimi $k$=8} & \textbf{AAC} & \textbf{MP3} & \textbf{UnTxt} & \textbf{WER} & \textbf{XTTS} \\
+ & (WS/CM) & ($\uparrow$) & ($\downarrow$) & ($\downarrow$) & ($\downarrow$) & ($<$0.4) & ($\downarrow$) & (WS/CM $\downarrow$) & 32k & 64k & ($\downarrow$) & ($\downarrow$) & Op24a \\
+\midrule
+\texttt{Clean} & 1.000/1.000 & 3.27$\pm$0.46 & .700 & .672$\pm$.119 / .730 & .769 & 3\% & .660 & .520 / .601 & .684 & .704 & .676 & .000 & .528 \\
+\texttt{Ctrl\_Rand\_M2aB} & .831/.892 & 2.99$\pm$0.39 & .643 & .616$\pm$.121 / .696 & .721 & 7\% & .608 & .488 / .571 & .631 & .647 & .620 & .000 & .484 \\
+\midrule
+\texttt{Fullband\_0\_12k} & .791/.829 & 2.02$\pm$0.62 & .426 & .442$\pm$.142 / .506 & .579 & 33\% & .458 & .411 / .476 & .433 & .436 & .429 & .000 & --- \\
+\texttt{V2B\_NoLowBand} & \textbf{.844/.860} & \textbf{3.27$\pm$0.32} & .479 & .465$\pm$.132 / .535 & .615 & 23\% & .450 & .410 / .489 & .471 & .483 & .478 & .002 & --- \\
+\texttt{V6\_Mimi25\_HF} & .772/.831 & 2.87$\pm$0.50 & .487 & .466$\pm$.134 / .538 & .604 & 27\% & .473 & .403 / .474 & .486 & .481 & .464 & .000 & --- \\
+\texttt{V5b\_Mimi12\_5Hz} & .720/.785 & 2.48$\pm$0.64 & .420 & .409$\pm$.148 / .478 & .545 & 47\% & .420 & .387 / .454 & .440 & .424 & .423 & .000 & --- \\
+\texttt{V3b\_Mel\_Null} & .788/.842 & 2.74$\pm$0.33 & .421 & .409$\pm$.127 / .470 & .550 & 47\% & .406 & .393 / .463 & .411 & .413 & .417 & .000 & .450 \\
+\texttt{V6b\_Mimi25\_DCFree} & .741/.799 & 2.64$\pm$0.62 & \textbf{.388} & \textbf{.371$\pm$.156 / .437} & \textbf{.546} & 50\% & \textbf{.380} & \textbf{.359} / .438 & \textbf{.401} & \textbf{.397} & .392 & .000 & .403 \\
+\textbf{\texttt{V6f\_SoftMahal}} & .725/.778 & 2.69$\pm$0.51 & .395 & .394$\pm$.116 / .448 & .559 & \textbf{60\%} & .389 & .370 / \textbf{.414} & .403 & .402 & \textbf{.382} & .002 & \textbf{.392} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Exact Paired Statistical Comparisons ($N=30$, 10,000-Resample 95\% Bootstrap CI, Two-Sided Wilcoxon Signed-Rank Test; one metric per row).}
+\label{tab:stats}
+\resizebox{0.92\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Comparison ($A - B$)} & \textbf{Metric} & \textbf{Mean $\Delta$} & \textbf{95\% Bootstrap CI} & \textbf{Cohen's $d$} & \textbf{Wilcoxon $p$} \\
+\midrule
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Clean} & \texttt{Op24a WS} & $-0.2781$ & $[-0.3156, -0.2415]$ & $-2.67$ & $1.86\times 10^{-9}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Clean} & \texttt{Op24a CM} & $-0.2818$ & $[-0.3201, -0.2439]$ & $-2.58$ & $1.86\times 10^{-9}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Clean} & \texttt{WB16 WS} & $-0.2708$ & $[-0.3052, -0.2365]$ & $-2.79$ & $1.86\times 10^{-9}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Clean} & \texttt{Mimi8 WS} & $-0.1494$ & $[-0.1799, -0.1180]$ & $-1.71$ & $5.59\times 10^{-9}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Clean} & \texttt{AAC 32k WS} & $-0.2809$ & $[-0.3226, -0.2403]$ & $-2.38$ & $3.73\times 10^{-9}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Clean} & \texttt{MP3 64k WS} & $-0.3025$ & $[-0.3430, -0.2625]$ & $-2.64$ & $1.86\times 10^{-9}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Clean} & \texttt{UnTxt WS} & $-0.2936$ & $[-0.3344, -0.2551]$ & $-2.60$ & $1.86\times 10^{-9}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Clean} & \texttt{XTTS-v2 WS} & $-0.1365$ & $[-0.1707, -0.1012]$ & $-1.38$ & $2.05\times 10^{-7}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Ctrl\_Rand\_M2aB} & \texttt{Op24a WS} & $-0.2222$ & $[-0.2593, -0.1872]$ & $-2.19$ & $1.86\times 10^{-9}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Ctrl\_Rand\_M2aB} & \texttt{Sep} & $+0.1157$ & $[+0.0813, +0.1521]$ & $+1.12$ & $6.91\times 10^{-7}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Ctrl\_Rand\_M2aB} & \texttt{XTTS-v2 WS} & $-0.0917$ & $[-0.1247, -0.0586]$ & $-0.97$ & $1.60\times 10^{-5}$ \\
+\midrule
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Fullband\_0\_12k} & \texttt{UTMOSv2} & $+0.6717$ & $[+0.4659, +0.8717]$ & $+1.18$ & $2.35\times 10^{-6}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Fullband\_0\_12k} & \texttt{Op24a WS} & $-0.0481$ & $[-0.0863, -0.0084]$ & $-0.43$ & $0.0293$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Fullband\_0\_12k} & \texttt{WB16 WS} & $-0.0691$ & $[-0.1088, -0.0301]$ & $-0.61$ & $0.0035$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{Fullband\_0\_12k} & \texttt{Mimi8 WS} & $-0.0411$ & $[-0.0783, -0.0018]$ & $-0.39$ & $0.0427$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{V5b\_Mimi12\_5Hz} & \texttt{UTMOSv2} & $+0.2094$ & $[+0.0567, +0.3559]$ & $+0.49$ & $0.0087$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{V3b\_Mel\_Null} & \texttt{Op24a WS} & $-0.0146$ & $[-0.0571, +0.0279]$ & $-0.12$ & $0.4645$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{V3b\_Mel\_Null} & \texttt{XTTS-v2 WS} & $-0.0578$ & $[-0.0998, -0.0168]$ & $-0.49$ & $\mathbf{0.0208}$ \\
+\texttt{V6b\_Mimi25\_DCFree} vs.\ \texttt{V3b\_Mel\_Null} & \texttt{XTTS-v2 WS} & $-0.0465$ & $[-0.0832, -0.0117]$ & $-0.46$ & $\mathbf{0.0248}$ \\
+\texttt{V6f\_SoftMahal} vs.\ \texttt{V6b\_Mimi25\_DCFree} & \texttt{Op24a WS} & $+0.0230$ & $[-0.0198, +0.0691]$ & $+0.19$ & $0.4771$ \\
+\midrule
+\texttt{V2B\_NoLowBand} vs.\ \texttt{Clean} & \texttt{UTMOSv2} & $+0.0049$ & $[-0.1282, +0.1353]$ & $+0.01$ & $0.9836$ \\
+\texttt{V2B\_NoLowBand} vs.\ \texttt{Clean} & \texttt{Op24a WS} & $-0.2070$ & $[-0.2397, -0.1740]$ & $-2.22$ & $1.86\times 10^{-9}$ \\
+\texttt{V2B\_NoLowBand} vs.\ \texttt{V6f\_SoftMahal} & \texttt{UTMOSv2} & $+0.5816$ & $[+0.4187, +0.7369]$ & $+1.29$ & $3.15\times 10^{-7}$ \\
+\texttt{V2B\_NoLowBand} vs.\ \texttt{V6f\_SoftMahal} & \texttt{Sep} & $+0.0482$ & $[+0.0123, +0.0861]$ & $+0.46$ & $0.0345$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig1_pareto_frontier.pdf}
+\caption{Quality--protection Pareto frontier ($N=30$, mean $\pm$ SE). \texttt{V6f\_SoftMahal} strictly dominates \texttt{Fullband\_0\_12k} and \texttt{V5b\_Mimi12\_5Hz}, while \texttt{V2B\_NoLowBand} anchors the zero-MOS-loss edge ($\text{UTMOSv2}=3.27$).}
+\label{fig:pareto}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figs/fig2_cross_codec_transfer.pdf}
+\caption{Zero-rebound generalization across 8 lossy channels, unseen text, and unseen autoregressive XTTS-v2 ($N=30$, 95\% CI).}
+\label{fig:codecs}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig3_speaker_ecdf_variance.pdf}
+\caption{Per-speaker ECDF on Opus 24k $\to$ F5-TTS. Soft-Mahalanobis clamping compresses dispersion ($\text{SD}=0.156 \to 0.116$, matching Clean's $0.119$ floor) and lifts $\text{PSR}<0.40$ from 50\% to 60\%.}
+\label{fig:ecdf}
+\end{figure}
+
+\paragraph{Cross-Codec Protection and Zero Opus Rebound.}
+Tables~\ref{tab:main}--\ref{tab:stats} and Figure~\ref{fig:codecs} show that \texttt{V6f\_SoftMahal} slashes F5-TTS speaker similarity across every tested codec ($p \le 5.59\times 10^{-9}$) at $\text{WER}=0.002$ and outperforms matched-norm random perturbations (\texttt{Ctrl\_Rand\_M2aB}) by $-0.2222$ WS ($d=-2.19$, $p=1.86\times 10^{-9}$) while lifting reference-to-clone separation by $+0.1157$ ($p=6.91\times 10^{-7}$). Crucially, within-arm Opus compression causes zero similarity rebound for \texttt{V6f\_SoftMahal} ($\text{Op24a} - \text{Cln}\!\to\!\text{F5} = -0.0008 \pm 0.0394$, $p=0.8394$), remaining flat across \texttt{Op24v} ($+0.396$), \texttt{CBR40} ($+0.390$), \texttt{WB16} ($+0.389$), \texttt{AAC 32k} ($+0.403$), \texttt{MP3 64k} ($+0.402$), \texttt{UnTxt} ($+0.382$), and blind 1.1\,kbps \texttt{Mimi $k$=8} ($+0.370 / +0.414$).
+
+\paragraph{Strict Pareto Dominance Over Fullband and 12.5\,Hz Baselines.}
+Figure~\ref{fig:pareto} illustrates two structural laws. First, \texttt{V6f\_SoftMahal} strictly Pareto-dominates \texttt{Fullband\_0\_12k}, winning simultaneously on UTMOSv2 ($+0.6717$, $p=2.35\times 10^{-6}$) and every codec (\texttt{Op24a} $p=0.0293$, \texttt{WB16} $p=0.0035$, \texttt{Mimi8 WS/CM} $p=0.0427 / 0.0137$), nearly doubling $\text{PSR}<0.40$ (60\% vs.\ 33\%). Second, moving from Mimi's 12.5\,Hz bottleneck (\texttt{V5b\_Mimi12\_5Hz}) to 25\,Hz (\texttt{V6f\_SoftMahal}) yields a significant $+0.2094$ UTMOSv2 gain ($p=0.0087$) alongside higher $\text{PSR}<0.40$ (60\% vs.\ 47\%), confirming the 6.25\,Hz Nyquist coupling wall.
+
+\paragraph{Cross-Architecture Transfer Advantage Over Mel-Space Defense.}
+On white-box F5-TTS, \texttt{V6f\_SoftMahal} and \texttt{V3b\_Mel\_Null} are statistically tied on mean \texttt{Op24a} ($p=0.4645$) and UTMOSv2 ($p=0.7539$), while \texttt{V3b\_Mel\_Null} preserves slightly higher reference cosine ($+0.788$ vs.\ $+0.725$). However, when transferred zero-shot to strictly unseen autoregressive \texttt{XTTS-v2} (Opus 24k), \emph{both} 25\,Hz GAN-latent arms significantly outperform Mel-space \texttt{V3b\_Mel\_Null}: \texttt{V6f\_SoftMahal} reaches $+0.392$ vs.\ $+0.450$ ($\Delta=-0.0578$, $d=-0.49$, $p=0.0208$) and \texttt{V6b\_Mimi25\_DCFree} reaches $+0.403$ ($\Delta=-0.0465$, $p=0.0248$). On blind \texttt{Mimi $k$=8 CAM++}, \texttt{V6f\_SoftMahal} likewise trends lower than \texttt{V3b\_Mel\_Null} ($+0.414$ vs.\ $+0.463$, $p=0.0803$).
+
+\paragraph{Soft-Mahalanobis Variance Compression vs.\ Unclipped 25\,Hz.}
+Comparing \texttt{V6f\_SoftMahal} against unclipped \texttt{V6b\_Mimi25\_DCFree} reveals no statistically significant difference in means ($p \ge 0.1519$ across all metrics). Instead, Figure~\ref{fig:ecdf} shows that Soft-Mahalanobis clamping acts as a \emph{dispersion stabilizer}: it tightens cross-speaker \texttt{Op24a} standard deviation from $0.156$ down to $0.116$ (matching Clean's natural $0.119$ floor) and UTMOSv2 SD from $0.62$ to $0.51$, lifting $\text{PSR}<0.40$ from 50\% to 60\%.
+
+\paragraph{The 0--1.5\,kHz Quality Cliff (\texttt{V2B\_NoLowBand}).}
+Leaving 0--1.5\,kHz bit-exact clean (\texttt{V2B\_NoLowBand}) yields $\text{UTMOSv2}=3.27\pm 0.32$---statistically indistinguishable from \texttt{Clean} ($\Delta=+0.0049$, $p=0.9836$)---while still reducing \texttt{Op24a} by $-0.2070$ ($d=-2.22$, $p=1.86\times 10^{-9}$) and blind \texttt{Mimi $k$=8} by $-0.1096$ ($p=3.86\times 10^{-7}$). Notably, \texttt{V2B\_NoLowBand} matches \texttt{V6\_Mimi25\_HF} on \texttt{Op24a} ($+0.465$ vs.\ $+0.466$, $p=0.8553$) at $+0.4019$ higher UTMOSv2 ($p=5.05\times 10^{-4}$), capturing 74.5\% of \texttt{V6f\_SoftMahal}'s full similarity drop at zero MOS cost. Conversely, entering 0--1.5\,kHz across all three tested manifolds (\texttt{V3b}, \texttt{V5b}, \texttt{V6b}, \texttt{V6f}) buys the remaining $-0.071$ similarity reduction at a $-0.53$ to $-0.79$ UTMOSv2 cost.
+
+\section{Failure-Tail Anatomy}
+Stratifying \texttt{V6f\_SoftMahal}'s 30 speakers into protected winners ($\text{Op24a}<0.40$, $n=18$, mean $+0.324$) versus residual tail speakers ($\ge 0.40$, $n=12$, mean $+0.499$) shows that residual speakers are not optimization failures: they exhibit substantially higher clean baseline clonability ($+0.734$ vs.\ $+0.631$, Pearson $r=+0.604$ between Clean and \texttt{V6f} \texttt{Op24a}) while retaining $+0.327$ higher \texttt{V6f} UTMOSv2 ($2.888$ vs.\ $2.561$) and higher reference cosine ($+0.757$ vs.\ $+0.703$). Across all 30 speakers, $\Delta\text{UTMOSv2}$ quantiles $[p_{10}, p_{25}, p_{50}, p_{75}, p_{90}]$ are $[-1.236, -0.839, -0.620, -0.162, -0.018]$, highlighting a real perceptual trade-off when pushing aggressively into the 0--1.5\,kHz band.
+
+\section{Limitations and Future Direction}
+To maintain strict scientific honesty, we explicitly scope four boundaries of this release and our immediate v2 roadmap:
+\begin{enumerate}
+    \item \textbf{External Published Baselines:} All nine arms are controlled internal architectural comparisons on identical 24\,kHz speech; head-to-head iso-distortion evaluations against external 16\,kHz baselines (AntiFake~\cite{yu2023antifake}, SafeSpeech~\cite{zhang2025safespeech}, E2E-VGuard~\cite{zhang2025e2evguard}, Silence-the-Mimic~\cite{xu2026stm}) on this 24\,kHz cohort are scheduled next.
+    \item \textbf{Adaptive Diffusion Purification \& Fine-Tuning:} While \texttt{V6f\_SoftMahal} survives blind 1.1\,kbps neural codec re-synthesis (\texttt{Mimi $k$=8}), evaluating dedicated diffusion/bridge purifiers (PhonePuRe~\cite{fan2025deantifake}, VocalBridge~\cite{abbasihafshejani2026vocalbridge}) and multi-minute LoRA fine-tuning remains future work.
+    \item \textbf{Human Listening Evaluation:} Naturalness is quantified via UTMOSv2; a double-blind human ABX/MOS study on our released audio pack is planned for the conference version.
+    \item \textbf{Offline Compute Regime:} Iterative ODE-unrolled protection targets offline creator publishing prior to upload rather than real-time streaming.
+\end{enumerate}
+
+\section{Conclusion}
+Through a paired 270-evaluation MI300X study, we established the governing empirical laws of codec-resilient voice immunization for 24\,kHz flow-matching TTS: unconstrained fullband optimization is strictly dominated, 25\,Hz GAN-manifold transport unlocks zero-rebound cross-codec protection and superior zero-shot cross-architecture transfer to XTTS-v2, Soft-Mahalanobis clamping compresses cross-speaker variance to the natural clean floor, and 1.5--8.5\,kHz band-limiting exposes a zero-MOS-loss Pareto operating point.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}
