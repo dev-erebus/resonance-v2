@@ -1,6 +1,6 @@
 # Resonance: Empirical Laws of Codec-Resilient On-Manifold Voice Immunization Against 24 kHz Flow-Matching TTS
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25721616.svg)](https://doi.org/10.5281/zenodo.25721616)
+[![DOI](https://shields.io)](https://doi.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![MI300X Benchmark](https://img.shields.io/badge/MI300X%20Benchmark-270%20Paired%20Evals-brightgreen)](#verified-n30-mi300x-results)
 [![Audio Demo](https://img.shields.io/badge/Live%20Audio%20Demo-Listen%20Now-orange)](https://dev-erebus.github.io/resonance-v2/)
